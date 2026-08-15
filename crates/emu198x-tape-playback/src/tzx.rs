@@ -1,14 +1,29 @@
-//! TZX tape format parser for the Sinclair ZX Spectrum.
+//! TZX / CDT block parsing.
+//!
+//! One format under two names: the Spectrum calls the file a `.tzx`, the
+//! Amstrad CPC calls it a `.cdt`, and the bytes are the same. This crate holds
+//! the block table and nothing else — no system knows about it and it knows
+//! about no system, which is the condition
+//! `knowledge/decisions/crate-naming.md` sets for a format crate to lose its
+//! system prefix.
+//!
+//! # The clock this speaks in
+//!
+//! **Spans come out in the format's reference T-states, not any machine's.**
+//! TZX quotes every pulse length against a 3.5 MHz clock, and it does so in a
+//! CDT read by a 4 MHz Amstrad exactly as in a TZX read by a Spectrum. So the
+//! parser converts nothing: a Spectrum's crate takes the stream unchanged
+//! because its clock *is* the reference, and the CPC's scales by 40/35 —
+//! Caprice32's `CYCLE_SCALE`.
+//!
+//! Putting that scale here would mean asking the parser which machine is
+//! reading, and a parser that asks is one that should have stayed two crates.
 //!
 //! Source references:
 //! - `knowledge/concepts/tape-formats.md`
-//! - Adapted from `../Emu198x-Older/crates/format-sinclair-zx-spectrum-tzx/src/lib.rs`
-//!
-//! The parser converts TZX blocks into a flat machine-facing timing stream.
-//! Most blocks emit edge-delimited pulses, but pauses and explicit signal-level
-//! directives require held-level spans as well.
+//! - Promoted from `format-sinclair-zx-spectrum-tzx` on 2026-08-15
 
-use common_sinclair_zx_spectrum::TapeSpan;
+use common_tape::{TapeSpan, append_pause_spans, push_pulse};
 
 const PILOT_PULSE: u32 = 2_168;
 const SYNC1_PULSE: u32 = 667;
@@ -175,7 +190,7 @@ fn parse_standard_speed(
     push_pulse(current_level, SYNC1_PULSE, stream);
     push_pulse(current_level, SYNC2_PULSE, stream);
     append_data_spans(block_data, 8, ZERO_PULSE, ONE_PULSE, current_level, stream);
-    append_pause_spans(pause_ms, current_level, stream);
+    append_pause_spans(pause_ms, TSTATES_PER_MS, current_level, stream);
 
     Ok(block_start + data_len)
 }
@@ -220,7 +235,7 @@ fn parse_turbo_speed(
         current_level,
         stream,
     );
-    append_pause_spans(pause_ms, current_level, stream);
+    append_pause_spans(pause_ms, TSTATES_PER_MS, current_level, stream);
 
     Ok(block_start + data_len)
 }
@@ -285,7 +300,7 @@ fn parse_pure_data(
         current_level,
         stream,
     );
-    append_pause_spans(pause_ms, current_level, stream);
+    append_pause_spans(pause_ms, TSTATES_PER_MS, current_level, stream);
 
     Ok(block_start + data_len)
 }
@@ -349,7 +364,7 @@ fn parse_direct_recording(
         *current_level = level;
     }
 
-    append_pause_spans(pause_ms, current_level, stream);
+    append_pause_spans(pause_ms, TSTATES_PER_MS, current_level, stream);
     Ok(block_start + data_len)
 }
 
@@ -369,7 +384,7 @@ fn parse_pause(
     if pause_ms == 0 {
         stream.push(TapeSpan::Stop);
     } else {
-        append_pause_spans(pause_ms, current_level, stream);
+        append_pause_spans(pause_ms, TSTATES_PER_MS, current_level, stream);
     }
     Ok(pos + 2)
 }
@@ -407,47 +422,6 @@ fn append_data_spans(
             push_pulse(current_level, pulse, stream);
         }
     }
-}
-
-/// Pause-after-data emission for the data-bearing TZX blocks
-/// (0x10 / 0x11 / 0x14 / 0x15). The TZX spec defines pause=0 in
-/// those contexts as "no pause, continue immediately to the next
-/// block" — *not* as a stop signal. Speedlock 7 tapes chain
-/// dozens of pure-data blocks back-to-back via pause=0; misreading
-/// that as a Stop causes `tape.is_playing` to flip false mid-load
-/// and any catalogue runner that waits-for-tape-stop returns long
-/// before the loader has finished.
-///
-/// The standalone Pause block (0x20) has different semantics
-/// (pause=0 means "stop the tape") and emits a Stop directly from
-/// `parse_pause` rather than going through this function.
-fn append_pause_spans(pause_ms: u32, current_level: &mut bool, stream: &mut Vec<TapeSpan>) {
-    if pause_ms == 0 {
-        return;
-    }
-
-    stream.push(TapeSpan::Level {
-        duration: TSTATES_PER_MS,
-        level: *current_level,
-    });
-
-    if pause_ms > 1 {
-        stream.push(TapeSpan::Level {
-            duration: (pause_ms - 1) * TSTATES_PER_MS,
-            level: false,
-        });
-        *current_level = false;
-    }
-}
-
-fn push_pulse(current_level: &mut bool, duration: u32, stream: &mut Vec<TapeSpan>) {
-    if duration == 0 {
-        *current_level = !*current_level;
-        return;
-    }
-
-    stream.push(TapeSpan::Pulse(duration));
-    *current_level = !*current_level;
 }
 
 fn read_u16(data: &[u8], pos: usize) -> u16 {
