@@ -14,9 +14,11 @@ keywords = ["tape", "cassette", "playback", "emulator"]
 categories = ["emulators"]
 
 [features]
+csw = ["dep:format198x-csw"]
 pzx = ["dep:format198x-sinclair-zx-spectrum-pzx"]
 
 [dependencies]
+format198x-csw = { version = "0.1.0", optional = true }
 format198x-sinclair-zx-spectrum-pzx = { version = "0.1.0", optional = true }
 serde = { workspace = true }
 
