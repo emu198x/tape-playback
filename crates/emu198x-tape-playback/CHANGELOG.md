@@ -11,18 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- *(tzx)* play TZX and CDT tapes behind a tzx feature
-- publish the Z80 cadence and tape playback as emu198x-* crates
-- add Spectrum media runtime and beeper audio
+- A `tzx` feature. `tzx::tzx_to_stream` turns TZX tapes, and the Amstrad
+  CPC's CDT tapes, into tape spans at the format's 3.5 MHz reference clock,
+  through `format198x-tzx`. The adapter moved here, with its history, from
+  Emu198x's unpublished `format-tzx`. It refuses signal blocks it can't play,
+  such as CSW and generalised data, naming the block and offset, so a tape is
+  never loaded with part of its signal missing.
 
-### Fixed
+### Changed
 
-- *(tzx)* refuse unsupported tape signal before playback
-- *(spectrum)* terminate TZX playback at end of file
-- clear clippy warnings hidden behind the muda compile failure
-- *(tzx)* partial-last-byte parsing — unblocks Speedlock-7 tape loading
-- *(tzx)* pause=0 in data blocks means "no pause", not "stop"
-- Spectrum tape loading, and add a Manic Miner regression
+- docs.rs builds with every feature, so the `csw`, `pzx` and `tzx` adapters
+  are documented there.
 
 ## [0.1.4](https://github.com/emu198x/tape-playback/compare/emu198x-tape-playback-v0.1.3...emu198x-tape-playback-v0.1.4) - 2026-12-01
 
