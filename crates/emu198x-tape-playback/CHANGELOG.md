@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.4](https://github.com/emu198x/tape-playback/compare/emu198x-tape-playback-v0.1.3...emu198x-tape-playback-v0.1.4) - 2026-12-01
+
+### Added
+
+- *(csw)* play sampled cassette recordings at the machine clock
+
 ## [0.1.3](https://github.com/emu198x/tape-playback/compare/emu198x-tape-playback-v0.1.2...emu198x-tape-playback-v0.1.3) - 2026-12-01
 
 ### Added
