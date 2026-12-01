@@ -923,6 +923,36 @@ mod tests {
     }
 
     #[test]
+    fn a_pause_lasts_its_length_and_starts_at_the_level_the_tape_was_at() {
+        // Every pause, a single millisecond included, spans exactly its
+        // length, and its first millisecond holds the previous level.
+        for pause_ms in 1..=4 {
+            for start in [false, true] {
+                let mut level = start;
+                let mut spans = Vec::new();
+                append_pause_spans(pause_ms, 3_500, &mut level, &mut spans);
+
+                let total: u32 = spans
+                    .iter()
+                    .map(|span| match span {
+                        TapeSpan::Level { duration, .. } => *duration,
+                        other => panic!("a pause is level spans only, got {other:?}"),
+                    })
+                    .sum();
+                assert_eq!(total, pause_ms * 3_500, "{pause_ms} ms from {start}");
+                assert_eq!(
+                    spans[0],
+                    TapeSpan::Level {
+                        duration: 3_500,
+                        level: start
+                    },
+                    "{pause_ms} ms from {start}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn a_pause_is_measured_in_the_clock_it_is_given() {
         // The same one-millisecond pause is a different number of T-states on
         // a 3.5 MHz Spectrum and a 4 MHz CPC. Passing the clock in is what
