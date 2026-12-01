@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3](https://github.com/emu198x/tape-playback/compare/emu198x-tape-playback-v0.1.2...emu198x-tape-playback-v0.1.3) - 2026-12-01
+
+### Added
+
+- *(pzx)* play Perfect ZX Tape v1 timing spans
+
 ## [0.1.2] - 2026-12-01
 
 ### Changed
