@@ -8,6 +8,7 @@ version = "0.1.4"
 dependencies = [
  "format198x-csw",
  "format198x-sinclair-zx-spectrum-pzx",
+ "format198x-tzx",
  "serde",
 ]
 
@@ -22,6 +23,12 @@ name = "format198x-sinclair-zx-spectrum-pzx"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d84e62e5150e49410e499cdb2773ae1e40ca43750821a5fe44b9ef9b57a6ba2e"
+
+[[package]]
+name = "format198x-tzx"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cc062e600935b5ddb7bfbffcfe6079aabc127fac2bbe168862cf71129dd68ca6"
 
 [[package]]
 name = "proc-macro2"
