@@ -19,6 +19,9 @@
 
 use serde::{Deserialize, Serialize};
 
+#[cfg(feature = "pzx")]
+pub mod pzx;
+
 /// One machine-facing tape timing span.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TapeSpan {
