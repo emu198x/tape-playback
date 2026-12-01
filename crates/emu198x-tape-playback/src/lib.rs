@@ -19,6 +19,8 @@
 
 use serde::{Deserialize, Serialize};
 
+#[cfg(feature = "csw")]
+pub mod csw;
 #[cfg(feature = "pzx")]
 pub mod pzx;
 
