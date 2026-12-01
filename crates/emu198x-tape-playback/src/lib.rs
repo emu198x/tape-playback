@@ -23,6 +23,8 @@ use serde::{Deserialize, Serialize};
 pub mod csw;
 #[cfg(feature = "pzx")]
 pub mod pzx;
+#[cfg(feature = "tzx")]
+pub mod tzx;
 
 /// One machine-facing tape timing span.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
