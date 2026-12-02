@@ -1,7 +1,7 @@
 //! Adapt Compressed Square Wave recordings to the caller's tape clock.
 
 use crate::TapeSpan;
-use format198x_csw::{Error as LayoutError, SIGNATURE, decode};
+use format198x_csw::{Error as LayoutError, SIGNATURE, decode_with_limit};
 use std::{fmt, num::NonZeroU32};
 
 const MAX_SPANS: usize = 4_000_000;
@@ -52,7 +52,10 @@ pub fn is_csw(bytes: &[u8]) -> bool {
 /// Returns an error for an invalid recording, too many spans, or a pulse
 /// duration that does not fit the player's clock representation.
 pub fn to_stream(bytes: &[u8], clock_hz: NonZeroU32) -> Result<Vec<TapeSpan>, Error> {
-    let recording = decode(bytes).map_err(Error::Layout)?;
+    let recording = decode_with_limit(bytes, MAX_SPANS).map_err(|error| match error {
+        LayoutError::PulseLimit { .. } => Error::SpanLimit,
+        _ => Error::Layout(error),
+    })?;
     let set_high = recording.initial_high() && recording.pulse_count() != 0;
     if recording.pulse_count() > MAX_SPANS - usize::from(set_high) {
         return Err(Error::SpanLimit);
@@ -127,6 +130,47 @@ mod tests {
         assert!(player.ear_level());
         player.advance_tstates(1);
         assert!(!player.is_playing());
+    }
+
+    #[test]
+    fn both_v2_encodings_reach_the_same_edges_after_a_pause() {
+        let hz = NonZeroU32::new(5).expect("clock");
+        let rle = [1, 0, 0, 1, 0, 0, 2];
+        // Python zlib.compress(bytes([1, 0, 0, 1, 0, 0, 2])).
+        let zrle = [
+            0x78, 0x9c, 0x63, 0x64, 0x60, 0x60, 0x64, 0x60, 0x60, 2, 0, 0, 0x14, 0, 5,
+        ];
+        for (kind, payload) in [(1, rle.as_slice()), (2, zrle.as_slice())] {
+            let mut bytes = SIGNATURE.to_vec();
+            bytes.extend([2, 0]);
+            bytes.extend(3u32.to_le_bytes());
+            bytes.extend(3u32.to_le_bytes());
+            bytes.extend([kind, 1, 0]);
+            bytes.extend([0; 16]);
+            bytes.extend_from_slice(payload);
+
+            let mut player = TapePlayer::new();
+            player.load_stream(to_stream(&bytes, hz).expect("v2 spans"));
+            player.play();
+            assert!(player.ear_level(), "initial polarity");
+            let mut edges = Vec::new();
+            for tick in 1..=431 {
+                if tick == 200 {
+                    player.stop();
+                    let paused = player.clone();
+                    player.advance_tstates(50);
+                    assert_eq!(player, paused);
+                    player.play();
+                }
+                let old = player.ear_level();
+                player.advance_tstates(1);
+                if old != player.ear_level() {
+                    edges.push(tick);
+                }
+            }
+            assert_eq!(edges, [1, 428, 431], "compression {kind}");
+            assert!(!player.is_playing());
+        }
     }
 
     #[test]

@@ -14,9 +14,18 @@ dependencies = [
 
 [[package]]
 name = "format198x-csw"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d0b89769c30c111bb603788c16c0e462851fcb97af876b9ca138530bbef8afae"
+dependencies = [
+ "format198x-deflate",
+]
+
+[[package]]
+name = "format198x-deflate"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "46bb3dd3ed30167b24c5eef182e3c731d4a1a4217218f51f13c87b8a051922a2"
+checksum = "296666a556d220264342f3ffe23cc319132922e15d5853079c1c27ae76ca4ad6"
 
 [[package]]
 name = "format198x-sinclair-zx-spectrum-pzx"

@@ -19,7 +19,7 @@ pzx = ["dep:format198x-sinclair-zx-spectrum-pzx"]
 tzx = ["dep:format198x-tzx"]
 
 [dependencies]
-format198x-csw = { version = "0.1.0", optional = true }
+format198x-csw = { version = "0.2.0", optional = true }
 format198x-sinclair-zx-spectrum-pzx = { version = "0.1.0", optional = true }
 format198x-tzx = { version = "0.2", optional = true }
 serde = { workspace = true }
