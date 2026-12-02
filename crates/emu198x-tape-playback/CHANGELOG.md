@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0](https://github.com/emu198x/tape-playback/compare/emu198x-tape-playback-v0.1.5...emu198x-tape-playback-v0.2.0) - 2026-12-02
+
+### Added
+
+- *(csw)* [**breaking**] play standalone CSW 2.00 recordings
+
 ## [0.1.5](https://github.com/emu198x/tape-playback/compare/emu198x-tape-playback-v0.1.4...emu198x-tape-playback-v0.1.5) - 2026-12-01
 
 ### Added
