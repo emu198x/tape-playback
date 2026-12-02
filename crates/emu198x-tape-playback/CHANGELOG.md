@@ -11,7 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- *(csw)* [**breaking**] play standalone CSW 2.00 recordings
+- The `csw` feature plays standalone CSW 2.00 tapes in RLE and Z-RLE.
+  Both encodings produce the same tape edges for the same recording.
+
+### Changed
+
+- `csw::Error::Layout` carries the error type from `format198x-csw` 0.2.
+  Update that dependency if your code names or matches the payload type.
 
 ## [0.1.5](https://github.com/emu198x/tape-playback/compare/emu198x-tape-playback-v0.1.4...emu198x-tape-playback-v0.1.5) - 2026-12-01
 
