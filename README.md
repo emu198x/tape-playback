@@ -82,7 +82,7 @@ No accuracy bugs are open against this crate.
 
 These are places where I don't know that the crate is right.
 
-- **How the input settles after a stop.** `StopRelease` copies FUSE: it
+- **How the input settles after a stop.** `StopRelease` does what FUSE does: it
   clears the input one frame after the tape stops. I have no measurement from
   a real deck. It is off unless a machine opts in, and the source says that
   machines whose hardware nobody has checked do not use it.
@@ -128,4 +128,5 @@ The crate is versioned on its own and bumps only when it changes; see the
 Releases go through release-plz: merging its release pull request tags the
 crate and publishes it.
 
-Licensed GPL-2.0-or-later.
+Licensed under MIT or Apache-2.0, whichever you prefer. The repository's
+`docs/provenance.md` says how we checked the code.
