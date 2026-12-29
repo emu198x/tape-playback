@@ -14,30 +14,30 @@ dependencies = [
 
 [[package]]
 name = "format198x-csw"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d0b89769c30c111bb603788c16c0e462851fcb97af876b9ca138530bbef8afae"
+checksum = "72b6ddc394229799386bde704dc56de1006c6c74f05f90b4442661163c38099e"
 dependencies = [
  "format198x-deflate",
 ]
 
 [[package]]
 name = "format198x-deflate"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "296666a556d220264342f3ffe23cc319132922e15d5853079c1c27ae76ca4ad6"
+checksum = "008679a3e0af5954f0c9ac5a8a5df71f991cd3f5867bdb7c6ba21a6a0dafffa1"
 
 [[package]]
 name = "format198x-sinclair-zx-spectrum-pzx"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d84e62e5150e49410e499cdb2773ae1e40ca43750821a5fe44b9ef9b57a6ba2e"
+checksum = "e7d135bc73ac22f7c700b45193088db0d3ced762fc35a40193c10f48b2b50a12"
 
 [[package]]
 name = "format198x-tzx"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cc062e600935b5ddb7bfbffcfe6079aabc127fac2bbe168862cf71129dd68ca6"
+checksum = "3f7cbf462226111208831a596cc9652e1528da723139efafc5277120595e4c8e"
 
 [[package]]
 name = "proc-macro2"
